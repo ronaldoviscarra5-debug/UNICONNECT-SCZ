@@ -1,10 +1,47 @@
+
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { StudentsModule } from './students/students.module';
 
 @Module({
-  imports: [StudentsModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: '../.env',
+      expandVariables: true,
+    }),
+
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        type: 'postgres',
+
+        host: config.getOrThrow<string>('DB_HOST'),
+
+        port: Number(
+          config.getOrThrow<string>('DB_PORT'),
+        ),
+
+        username: config.getOrThrow<string>('DB_USERNAME'),
+
+        password: config.getOrThrow<string>('DB_PASSWORD'),
+
+        database: config.getOrThrow<string>('DB_DATABASE'),
+
+        autoLoadEntities: true,
+
+        synchronize:
+          config.get<string>('DB_SYNCHRONIZE') === 'true',
+      }),
+    }),
+
+    StudentsModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

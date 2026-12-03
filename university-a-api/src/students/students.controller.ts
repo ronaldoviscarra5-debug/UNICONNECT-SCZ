@@ -1,3 +1,4 @@
+
 import {
   Controller,
   Get,
@@ -14,13 +15,13 @@ export class StudentsController {
   constructor(private readonly studentsService: StudentsService) {}
 
   @Get()
-  findAll(): Student[] {
+  findAll(): Promise<Student[]> {
     return this.studentsService.findAll();
   }
 
   // Las rutas fijas van ANTES de ':id', si no Nest las confundiría con un id
   @Get('graduated')
-  findGraduated(): Student[] {
+  findGraduated(): Promise<Student[]> {
     return this.studentsService.findGraduated();
   }
 
@@ -30,24 +31,28 @@ export class StudentsController {
   }
 
   @Get('by-average')
-  findByMinAverage(@Query('min', ParseFloatPipe) min: number): Student[] {
+  findByMinAverage(
+    @Query('min', ParseFloatPipe) min: number,
+  ): Promise<Student[]> {
     return this.studentsService.findByMinAverage(min);
   }
 
   @Get('semester/:semestre')
   findBySemester(
     @Param('semestre', ParseIntPipe) semestre: number,
-  ): Student[] {
+  ): Promise<Student[]> {
     return this.studentsService.findBySemester(semestre);
   }
 
   @Get('career/:carrera')
-  findByCareer(@Param('carrera') carrera: string): Student[] {
+  findByCareer(
+    @Param('carrera') carrera: string,
+  ): Promise<Student[]> {
     return this.studentsService.findByCareer(carrera);
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number): Student {
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<Student> {
     return this.studentsService.findOne(id);
   }
 }
