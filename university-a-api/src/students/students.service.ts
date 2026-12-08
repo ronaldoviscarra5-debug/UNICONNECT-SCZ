@@ -1,209 +1,213 @@
+import {
+    Injectable,
+    Inject,
+    NotFoundException,
+    BadRequestException,
+} from '@nestjs/common';
+
+import type { Student } from './student.interface';
 
 import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, MoreThanOrEqual } from 'typeorm';
-import { StudentEntity } from './students.entity';
-import type { Student } from './student.interface';
+    STUDENTS_REPOSITORY,
+} from './repositories/student.repository.interface';
+
+import type {
+    StudentsRepository,
+} from './repositories/student.repository.interface';
 
 @Injectable()
 export class StudentsService {
-  constructor(
-    @InjectRepository(StudentEntity)
-    private readonly studentsRepository: Repository<StudentEntity>,
-  ) {}
 
-  // Listar todos los estudiantes
-  async findAll(): Promise<Student[]> {
-    return this.studentsRepository.find({
-      order: { id: 'ASC' },
-    });
-  }
+    constructor(
+        @Inject(STUDENTS_REPOSITORY)
+        private readonly repository: StudentsRepository,
+    ) {}
 
-  // Buscar estudiante por ID
-  async findOne(id: number): Promise<Student> {
-    const student = await this.studentsRepository.findOneBy({ id });
+    // MÉTODOS BÁSICOS
 
-    if (!student) {
-      throw new NotFoundException(`Estudiante ${id} no encontrado`);
+    async findAll(): Promise<Student[]> {
+        return this.repository.findAll();
     }
 
-    return student;
-  }
+    async findOne(id: number): Promise<Student> {
+        const student = await this.repository.findById(id);
 
-  // Buscar estudiantes por documento
-  async findByDocument(documento: string): Promise<Student[]> {
-    return this.studentsRepository.find({
-      where: { documento },
-      order: { id: 'ASC' },
-    });
-  }
+        if (!student) {
+            throw new NotFoundException(
+                `Estudiante ${id} no encontrado`,
+            );
+        }
 
-  // Listar estudiantes activos
-  async findActive(): Promise<Student[]> {
-    return this.studentsRepository.find({
-      where: { estado: 'ACTIVO' },
-      order: { id: 'ASC' },
-    });
-  }
-
-  // Validar el estado de una matrícula
-  async validateEnrollment(matricula: string) {
-    const student = await this.studentsRepository.findOneBy({
-      matricula,
-    });
-
-    if (!student) {
-      throw new NotFoundException('Matricula no encontrada');
+        return student;
     }
 
-    return {
-      matricula: student.matricula,
-      estado: student.estado,
-      valido: student.estado === 'ACTIVO',
-    };
-  }
-
-  // TAREA 1. Buscar estudiantes por semestre
-  async findBySemester(semestre: number): Promise<Student[]> {
-    if (!Number.isInteger(semestre) || semestre < 1 || semestre > 10) {
-      throw new BadRequestException('El semestre debe estar entre 1 y 10');
+    async findByDocument(documento: string): Promise<Student[]> {
+        return this.repository.findByDocument(documento);
     }
 
-    const result = await this.studentsRepository.find({
-      where: { semestre },
-      order: { id: 'ASC' },
-    });
-
-    if (result.length === 0) {
-      throw new NotFoundException(
-        `No hay estudiantes en el semestre ${semestre}`,
-      );
+    async findActive(): Promise<Student[]> {
+        return this.repository.findActive();
     }
 
-    return result;
-  }
+    async validateEnrollment(matricula: string) {
+        const student = await this.repository.findByEnrollment(matricula);
 
-  // TAREA 2. Buscar estudiantes por carrera
-  async findByCareer(carrera: string): Promise<Student[]> {
-    const term = this.normalize(carrera);
+        if (!student) {
+            throw new NotFoundException('Matricula no encontrada');
+        }
 
-    if (term.length < 3) {
-      throw new BadRequestException(
-        'La carrera debe tener al menos 3 caracteres',
-      );
+        return {
+            matricula: student.matricula,
+            estado: student.estado,
+            valido: student.estado === 'ACTIVO',
+        };
     }
 
-    const students = await this.findAll();
+    // TAREA 1: Buscar estudiantes por semestre
 
-    const result = students.filter((s) =>
-      this.normalize(s.carrera).includes(term),
-    );
+    async findBySemester(semestre: number): Promise<Student[]> {
 
-    if (result.length === 0) {
-      throw new NotFoundException(
-        `No hay estudiantes en la carrera "${carrera}"`,
-      );
+        if (!Number.isInteger(semestre) || semestre < 1 || semestre > 10) {
+            throw new BadRequestException(
+                'El semestre debe estar entre 1 y 10',
+            );
+        }
+
+        const result = await this.repository.findBySemester(semestre);
+
+        if (!result.length) {
+            throw new NotFoundException(
+                `No hay estudiantes en el semestre ${semestre}`,
+            );
+        }
+
+        return result;
     }
 
-    return result;
-  }
+    // TAREA 2: Buscar estudiantes por carrera
 
-  // TAREA 3. Listar estudiantes graduados
-  async findGraduated(): Promise<Student[]> {
-    return this.studentsRepository.find({
-      where: { estado: 'GRADUADO' },
-      order: { id: 'ASC' },
-    });
-  }
+    async findByCareer(carrera: string): Promise<Student[]> {
 
-  // TAREA 4. Consultar estudiantes con promedio igual
-  // o superior al solicitado
-  async findByMinAverage(min: number): Promise<Student[]> {
-    if (!Number.isFinite(min) || min < 0 || min > 100) {
-      throw new BadRequestException(
-        'El promedio debe estar entre 0 y 100',
-      );
+        const term = carrera
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+
+        if (term.length < 3) {
+            throw new BadRequestException(
+                'La carrera debe tener al menos 3 caracteres',
+            );
+        }
+
+        const result = await this.repository.findByCareer(carrera);
+
+        if (!result.length) {
+            throw new NotFoundException(
+                `No hay estudiantes en la carrera "${carrera}"`,
+            );
+        }
+
+        return result;
     }
 
-    const result = await this.studentsRepository.find({
-      where: { promedio: MoreThanOrEqual(min) },
-      order: { id: 'ASC' },
-    });
+    // TAREA 3: Listar estudiantes graduados
 
-    if (result.length === 0) {
-      throw new NotFoundException(
-        `No hay estudiantes con promedio igual o superior a ${min}`,
-      );
+    async findGraduated(): Promise<Student[]> {
+        return this.repository.findGraduated();
     }
 
-    return result;
-  }
+    // TAREA 4: Consultar estudiantes por promedio
 
-  // TAREA 5. Generar estadística académica
-  async getStatistics() {
-    const students = await this.findAll();
-    const total = students.length;
+    async findByMinAverage(min: number): Promise<Student[]> {
 
-    if (total === 0) {
-      return {
-        totalEstudiantes: 0,
-        activos: 0,
-        graduados: 0,
-        retirados: 0,
-        promedioGeneral: 0,
-        mejorPromedio: null,
-        menorPromedio: null,
-        estudiantesPorCarrera: {},
-      };
+        if (!Number.isFinite(min) || min < 0 || min > 100) {
+            throw new BadRequestException(
+                'El promedio debe estar entre 0 y 100',
+            );
+        }
+
+        const result = await this.repository.findByMinAverage(min);
+
+        if (!result.length) {
+            throw new NotFoundException(
+                `No hay estudiantes con promedio igual o superior a ${min}`,
+            );
+        }
+
+        return result;
     }
 
-    const sumaPromedios = students.reduce(
-      (acc, s) => acc + s.promedio,
-      0,
-    );
+    // TAREA 5: Generar estadística académica
 
-    const mejor = students.reduce(
-      (a, b) => (b.promedio > a.promedio ? b : a),
-    );
+    async getStatistics() {
 
-    const peor = students.reduce(
-      (a, b) => (b.promedio < a.promedio ? b : a),
-    );
+        const students = await this.repository.findAll();
+        const total = students.length;
 
-    const porCarrera: Record<string, number> = {};
+        if (total === 0) {
+            return {
+                totalEstudiantes: 0,
+                activos: 0,
+                graduados: 0,
+                retirados: 0,
+                promedioGeneral: 0,
+                mejorPromedio: null,
+                menorPromedio: null,
+                estudiantesPorCarrera: {},
+            };
+        }
 
-    for (const s of students) {
-      porCarrera[s.carrera] = (porCarrera[s.carrera] ?? 0) + 1;
+        const sumaPromedios = students.reduce(
+            (acc, student) => acc + student.promedio,
+            0,
+        );
+
+        const mejor = students.reduce(
+            (a, b) => b.promedio > a.promedio ? b : a,
+        );
+
+        const peor = students.reduce(
+            (a, b) => b.promedio < a.promedio ? b : a,
+        );
+
+        const porCarrera: Record<string, number> = {};
+
+        for (const student of students) {
+            porCarrera[student.carrera] =
+                (porCarrera[student.carrera] ?? 0) + 1;
+        }
+
+        return {
+            totalEstudiantes: total,
+
+            activos: students.filter(
+                s => s.estado === 'ACTIVO',
+            ).length,
+
+            graduados: students.filter(
+                s => s.estado === 'GRADUADO',
+            ).length,
+
+            retirados: students.filter(
+                s => s.estado === 'RETIRADO',
+            ).length,
+
+            promedioGeneral: Number(
+                (sumaPromedios / total).toFixed(2),
+            ),
+
+            mejorPromedio: {
+                nombre: `${mejor.nombres} ${mejor.apellidos}`,
+                promedio: mejor.promedio,
+            },
+
+            menorPromedio: {
+                nombre: `${peor.nombres} ${peor.apellidos}`,
+                promedio: peor.promedio,
+            },
+
+            estudiantesPorCarrera: porCarrera,
+        };
     }
-
-    return {
-      totalEstudiantes: total,
-      activos: students.filter((s) => s.estado === 'ACTIVO').length,
-      graduados: students.filter((s) => s.estado === 'GRADUADO').length,
-      retirados: students.filter((s) => s.estado === 'RETIRADO').length,
-      promedioGeneral: Number((sumaPromedios / total).toFixed(2)),
-      mejorPromedio: {
-        nombre: `${mejor.nombres} ${mejor.apellidos}`,
-        promedio: mejor.promedio,
-      },
-      menorPromedio: {
-        nombre: `${peor.nombres} ${peor.apellidos}`,
-        promedio: peor.promedio,
-      },
-      estudiantesPorCarrera: porCarrera,
-    };
-  }
-
-  // Normalizar texto para facilitar la búsqueda por carrera
-  private normalize(text: string): string {
-    return text
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .trim();
-  }
 }
