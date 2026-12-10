@@ -11,25 +11,25 @@ interface StudentRepositoryInterface
 
     public function findById(int $id): ?Student;
 
-    public function findByDocument(string $documento): Collection;
+    public function findByIdentityNumber(string $identityNumber): Collection;
 
-    public function findByEnrollment(string $matricula): ?Student;
+    public function findByStudentCode(string $studentCode): ?Student;
 
-    public function findBySemester(int $semestre): Collection;
+    public function findByAcademicLevel(int $academicLevel): Collection;
 
-    public function findByCareer(string $carrera): Collection;
+    public function findByProgram(string $program): Collection;
 
-    public function findByStatus(string $estado): Collection;
+    public function findByStatus(int $status): Collection;
 
     public function findActive(): Collection;
 
     public function findGraduated(): Collection;
 
-    public function findByMinAverage(float $min): Collection;
+    public function findByMinGpa(float $min): Collection;
 
-    public function findByName(string $nombre): Collection;
+    public function findByName(string $name): Collection;
 
-    public function findByLastName(string $apellido): Collection;
+    public function findByLastName(string $lastName): Collection;
 
     public function create(array $data): Student;
 

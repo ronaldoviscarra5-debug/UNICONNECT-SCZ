@@ -14,14 +14,14 @@ class CreateStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'matricula' => 'required|string|max:30',
-            'documento' => 'required|string|max:30',
-            'nombres' => 'required|string|max:100',
-            'apellidos' => 'required|string|max:100',
-            'carrera' => 'required|string|max:150',
-            'semestre' => 'required|integer|min:1|max:10',
-            'promedio' => 'required|numeric|min:0|max:100',
-            'estado' => 'sometimes|required|in:ACTIVO,GRADUADO,RETIRADO',
+            'student_code' => 'required|string|max:30',
+            'identity_number' => 'required|string|max:30',
+            'first_name' => 'required|string|max:100',
+            'last_name' => 'required|string|max:100',
+            'program' => 'required|string|max:150',
+            'academic_level' => 'required|integer|min:1|max:10',
+            'gpa' => 'required|numeric|min:0|max:20',
+            'academic_status' => 'sometimes|required|integer|in:1,2,3',
         ];
     }
 }

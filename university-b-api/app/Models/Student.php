@@ -8,19 +8,24 @@ class Student extends Model
 {
     protected $table = 'students';
 
+    public const STATUS_ACTIVE = 1;
+    public const STATUS_GRADUATED = 2;
+    public const STATUS_WITHDRAWN = 3;
+
     protected $fillable = [
-        'matricula',
-        'documento',
-        'nombres',
-        'apellidos',
-        'carrera',
-        'semestre',
-        'promedio',
-        'estado',
+        'student_code',
+        'identity_number',
+        'first_name',
+        'last_name',
+        'program',
+        'academic_level',
+        'gpa',
+        'academic_status',
     ];
 
     protected $casts = [
-        'semestre' => 'integer',
-        'promedio' => 'float',
+        'academic_level' => 'integer',
+        'gpa' => 'float',
+        'academic_status' => 'integer',
     ];
 }

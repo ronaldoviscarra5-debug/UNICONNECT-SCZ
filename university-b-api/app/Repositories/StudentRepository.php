@@ -17,60 +17,61 @@ class StudentRepository implements StudentRepositoryInterface
         return Student::find($id);
     }
 
-    public function findByDocument(string $documento): Collection
+    public function findByIdentityNumber(string $identityNumber): Collection
     {
-        return Student::where('documento', $documento)
+        return Student::where('identity_number', trim($identityNumber))
             ->orderBy('id')->get();
     }
 
-    public function findByEnrollment(string $matricula): ?Student
+    public function findByStudentCode(string $studentCode): ?Student
     {
-        return Student::where('matricula', $matricula)->first();
+        return Student::where('student_code', trim($studentCode))
+            ->first();
     }
 
-    public function findBySemester(int $semestre): Collection
+    public function findByAcademicLevel(int $academicLevel): Collection
     {
-        return Student::where('semestre', $semestre)
+        return Student::where('academic_level', $academicLevel)
             ->orderBy('id')->get();
     }
 
-    public function findByCareer(string $carrera): Collection
+    public function findByProgram(string $program): Collection
     {
-        return Student::where('carrera', trim($carrera))
+        return Student::where('program', trim($program))
             ->orderBy('id')->get();
     }
 
-    public function findByStatus(string $estado): Collection
+    public function findByStatus(int $status): Collection
     {
-        return Student::where('estado', strtoupper(trim($estado)))
+        return Student::where('academic_status', $status)
             ->orderBy('id')->get();
     }
 
     public function findActive(): Collection
     {
-        return $this->findByStatus('ACTIVO');
+        return $this->findByStatus(Student::STATUS_ACTIVE);
     }
 
     public function findGraduated(): Collection
     {
-        return $this->findByStatus('GRADUADO');
+        return $this->findByStatus(Student::STATUS_GRADUATED);
     }
 
-    public function findByMinAverage(float $min): Collection
+    public function findByMinGpa(float $min): Collection
     {
-        return Student::where('promedio', '>=', $min)
+        return Student::where('gpa', '>=', $min)
             ->orderBy('id')->get();
     }
 
-    public function findByName(string $nombre): Collection
+    public function findByName(string $name): Collection
     {
-        return Student::where('nombres', 'like', '%' . trim($nombre) . '%')
+        return Student::where('first_name', 'like', '%' . trim($name) . '%')
             ->orderBy('id')->get();
     }
 
-    public function findByLastName(string $apellido): Collection
+    public function findByLastName(string $lastName): Collection
     {
-        return Student::where('apellidos', 'like', '%' . trim($apellido) . '%')
+        return Student::where('last_name', 'like', '%' . trim($lastName) . '%')
             ->orderBy('id')->get();
     }
 

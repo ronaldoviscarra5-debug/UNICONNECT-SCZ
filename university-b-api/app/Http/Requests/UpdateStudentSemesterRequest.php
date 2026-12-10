@@ -14,7 +14,7 @@ class UpdateStudentSemesterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'semestre' => 'required|integer|min:1|max:10',
+            'academic_level' => 'required|integer|min:1|max:10',
         ];
     }
 }

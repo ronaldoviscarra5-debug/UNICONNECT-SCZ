@@ -25,17 +25,34 @@ class StudentService
         $student = $this->repository->findById($id);
 
         if (!$student) {
-            throw new NotFoundHttpException(
-                'Estudiante no encontrado'
-            );
+            throw new NotFoundHttpException('Student not found');
         }
 
         return $student;
     }
 
-    public function findByDocument(string $documento): Collection
+    public function findByIdentityNumber(string $identityNumber): Collection
     {
-        return $this->repository->findByDocument($documento);
+        return $this->repository->findByIdentityNumber($identityNumber);
+    }
+
+    public function findByAcademicLevel(int $academicLevel): Collection
+    {
+        $this->validateAcademicLevel($academicLevel);
+
+        return $this->repository->findByAcademicLevel($academicLevel);
+    }
+
+    public function findByProgram(string $program): Collection
+    {
+        return $this->repository->findByProgram($program);
+    }
+
+    public function findByStatus(int $status): Collection
+    {
+        $this->validateStatus($status);
+
+        return $this->repository->findByStatus($status);
     }
 
     public function findActive(): Collection
@@ -48,66 +65,39 @@ class StudentService
         return $this->repository->findGraduated();
     }
 
-    public function findBySemester(int $semestre): Collection
+    public function findByMinGpa(float $min): Collection
     {
-        if ($semestre < 1 || $semestre > 10) {
+        if ($min < 0 || $min > 20) {
             throw ValidationException::withMessages([
-                'semestre' => 'El semestre debe estar entre 1 y 10.'
+                'gpa' => ['GPA must be between 0 and 20.'],
             ]);
         }
 
-        return $this->repository->findBySemester($semestre);
+        return $this->repository->findByMinGpa($min);
     }
 
-    public function findByCareer(string $carrera): Collection
+    public function findByName(string $name): Collection
     {
-        return $this->repository->findByCareer($carrera);
+        return $this->repository->findByName($name);
     }
 
-    public function findByStatus(string $estado): Collection
+    public function findByLastName(string $lastName): Collection
     {
-        $estado = strtoupper(trim($estado));
-
-        $this->validateStatus($estado);
-
-        return $this->repository->findByStatus($estado);
+        return $this->repository->findByLastName($lastName);
     }
 
-    public function findByMinAverage(float $min): Collection
+    public function validateEnrollment(string $studentCode): array
     {
-        if ($min < 0 || $min > 100) {
-            throw ValidationException::withMessages([
-                'promedio' => 'El promedio debe estar entre 0 y 100.'
-            ]);
-        }
-
-        return $this->repository->findByMinAverage($min);
-    }
-
-    public function findByName(string $nombre): Collection
-    {
-        return $this->repository->findByName($nombre);
-    }
-
-    public function findByLastName(string $apellido): Collection
-    {
-        return $this->repository->findByLastName($apellido);
-    }
-
-    public function validateEnrollment(string $matricula): array
-    {
-        $student = $this->repository->findByEnrollment($matricula);
+        $student = $this->repository->findByStudentCode($studentCode);
 
         if (!$student) {
-            throw new NotFoundHttpException(
-                'Matricula no encontrada'
-            );
+            throw new NotFoundHttpException('Student code not found');
         }
 
         return [
-            'matricula' => $student->matricula,
-            'estado' => $student->estado,
-            'valido' => $student->estado === 'ACTIVO',
+            'student_code' => $student->student_code,
+            'academic_status' => $student->academic_status,
+            'valid' => $student->academic_status === Student::STATUS_ACTIVE,
         ];
     }
 
@@ -115,46 +105,50 @@ class StudentService
     {
         $students = $this->repository->findAll();
 
-        $best = $students->sortByDesc('promedio')->first();
-        $worst = $students->sortBy('promedio')->first();
+        $best = $students->sortByDesc('gpa')->first();
+        $lowest = $students->sortBy('gpa')->first();
 
         return [
-            'totalEstudiantes' => $students->count(),
+            'total_students' => $students->count(),
 
-            'activos' => $students
-                ->where('estado', 'ACTIVO')->count(),
+            'active_students' => $students
+                ->where('academic_status', Student::STATUS_ACTIVE)
+                ->count(),
 
-            'graduados' => $students
-                ->where('estado', 'GRADUADO')->count(),
+            'graduated_students' => $students
+                ->where('academic_status', Student::STATUS_GRADUATED)
+                ->count(),
 
-            'retirados' => $students
-                ->where('estado', 'RETIRADO')->count(),
+            'withdrawn_students' => $students
+                ->where('academic_status', Student::STATUS_WITHDRAWN)
+                ->count(),
 
-            'promedioGeneral' => round(
-                (float) $students->avg('promedio'),
+            'average_gpa' => round(
+                $students->avg('gpa') ?? 0,
                 2
             ),
 
-            'mejorPromedio' => $best ? [
-                'nombre' => $best->nombres . ' ' . $best->apellidos,
-                'promedio' => $best->promedio,
+            'highest_gpa' => $best ? [
+                'name' => $best->first_name . ' ' . $best->last_name,
+                'gpa' => $best->gpa,
             ] : null,
 
-            'menorPromedio' => $worst ? [
-                'nombre' => $worst->nombres . ' ' . $worst->apellidos,
-                'promedio' => $worst->promedio,
+            'lowest_gpa' => $lowest ? [
+                'name' => $lowest->first_name . ' ' . $lowest->last_name,
+                'gpa' => $lowest->gpa,
             ] : null,
 
-            'estudiantesPorCarrera' => $students
-                ->countBy('carrera')->all(),
+            'students_by_program' => $students
+                ->countBy('program')
+                ->all(),
         ];
     }
 
     public function create(array $data): Student
     {
-        if ($this->repository->findByEnrollment($data['matricula'])) {
+        if ($this->repository->findByStudentCode($data['student_code'])) {
             throw new ConflictHttpException(
-                'La matricula ya se encuentra registrada'
+                'Student code already registered'
             );
         }
 
@@ -165,13 +159,13 @@ class StudentService
     {
         $student = $this->findById($id);
 
-        if (isset($data['matricula'])) {
+        if (isset($data['student_code'])) {
             $existing = $this->repository
-                ->findByEnrollment($data['matricula']);
+                ->findByStudentCode($data['student_code']);
 
             if ($existing && $existing->id !== $student->id) {
                 throw new ConflictHttpException(
-                    'La matricula ya se encuentra registrada'
+                    'Student code already registered'
                 );
             }
         }
@@ -179,28 +173,26 @@ class StudentService
         return $this->repository->update($student, $data);
     }
 
-    public function updateSemester(int $id, int $semestre): Student
-    {
-        if ($semestre < 1 || $semestre > 10) {
-            throw ValidationException::withMessages([
-                'semestre' => 'El semestre debe estar entre 1 y 10.'
-            ]);
-        }
+    public function updateAcademicLevel(
+        int $id,
+        int $academicLevel
+    ): Student {
+        $this->validateAcademicLevel($academicLevel);
 
-        return $this->update($id, [
-            'semestre' => $semestre
-        ]);
+        return $this->repository->update(
+            $this->findById($id),
+            ['academic_level' => $academicLevel]
+        );
     }
 
-    public function updateStatus(int $id, string $estado): Student
+    public function updateStatus(int $id, int $status): Student
     {
-        $estado = strtoupper(trim($estado));
+        $this->validateStatus($status);
 
-        $this->validateStatus($estado);
-
-        return $this->update($id, [
-            'estado' => $estado
-        ]);
+        return $this->repository->update(
+            $this->findById($id),
+            ['academic_status' => $status]
+        );
     }
 
     public function delete(int $id): array
@@ -210,20 +202,33 @@ class StudentService
         $this->repository->delete($student);
 
         return [
-            'mensaje' => 'Estudiante eliminado correctamente',
+            'message' => 'Student deleted successfully',
             'id' => $id,
         ];
     }
 
-    private function validateStatus(string $estado): void
+    private function validateAcademicLevel(int $level): void
     {
-        if (!in_array($estado, [
-            'ACTIVO',
-            'GRADUADO',
-            'RETIRADO'
+        if ($level < 1 || $level > 10) {
+            throw ValidationException::withMessages([
+                'academic_level' => [
+                    'Academic level must be between 1 and 10.',
+                ],
+            ]);
+        }
+    }
+
+    private function validateStatus(int $status): void
+    {
+        if (!in_array($status, [
+            Student::STATUS_ACTIVE,
+            Student::STATUS_GRADUATED,
+            Student::STATUS_WITHDRAWN,
         ], true)) {
             throw ValidationException::withMessages([
-                'estado' => 'Estado academico no valido.'
+                'academic_status' => [
+                    'Invalid academic status.',
+                ],
             ]);
         }
     }

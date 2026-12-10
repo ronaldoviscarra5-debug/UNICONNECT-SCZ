@@ -14,7 +14,7 @@ class UpdateStudentStatusRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'estado' => 'required|in:ACTIVO,GRADUADO,RETIRADO',
+            'academic_status' => 'required|integer|in:1,2,3',
         ];
     }
 }

@@ -7,8 +7,8 @@ use App\Http\Requests\CreateStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
 use App\Http\Requests\UpdateStudentSemesterRequest;
 use App\Http\Requests\UpdateStudentStatusRequest;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 
 class StudentController extends Controller
 {
@@ -30,10 +30,47 @@ class StudentController extends Controller
         );
     }
 
-    public function findByDocument(string $documento): JsonResponse
+    public function findByIdentityNumber(
+        string $identityNumber
+    ): JsonResponse {
+        return response()->json(
+            $this->service->findByIdentityNumber($identityNumber)
+        );
+    }
+
+    public function findByAcademicLevel(
+        string $academicLevel
+    ): JsonResponse {
+        $data = validator(
+            ['academic_level' => $academicLevel],
+            ['academic_level' => 'required|integer|min:1|max:10']
+        )->validate();
+
+        return response()->json(
+            $this->service->findByAcademicLevel(
+                (int) $data['academic_level']
+            )
+        );
+    }
+
+    public function findByProgram(string $program): JsonResponse
     {
         return response()->json(
-            $this->service->findByDocument($documento)
+            $this->service->findByProgram($program)
+        );
+    }
+
+    public function findByStatus(string $status): JsonResponse
+    {
+        $data = validator(
+            ['academic_status' => $status],
+            ['academic_status' => 'required|integer|in:1,2,3']
+        )->validate();
+
+        return response()->json(
+            $this->service->findByStatus(
+                (int) $data['academic_status']
+            )
         );
     }
 
@@ -51,65 +88,36 @@ class StudentController extends Controller
         );
     }
 
-    public function findBySemester(string $semestre): JsonResponse
-    {
-        $data = validator(
-            ['semestre' => $semestre],
-            ['semestre' => 'required|integer|min:1|max:10']
-        )->validate();
-
-        return response()->json(
-            $this->service->findBySemester(
-                (int) $data['semestre']
-            )
-        );
-    }
-
-    public function findByCareer(string $carrera): JsonResponse
-    {
-        return response()->json(
-            $this->service->findByCareer($carrera)
-        );
-    }
-
-    public function findByStatus(string $estado): JsonResponse
-    {
-        return response()->json(
-            $this->service->findByStatus($estado)
-        );
-    }
-
-    public function findByMinAverage(Request $request): JsonResponse
+    public function findByMinGpa(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'min' => 'required|numeric|min:0|max:100',
+            'min' => 'required|numeric|min:0|max:20',
         ]);
 
         return response()->json(
-            $this->service->findByMinAverage(
-                (float) $data['min']
-            )
+            $this->service->findByMinGpa((float) $data['min'])
         );
     }
 
-    public function findByName(string $nombre): JsonResponse
+    public function findByName(string $name): JsonResponse
     {
         return response()->json(
-            $this->service->findByName($nombre)
+            $this->service->findByName($name)
         );
     }
 
-    public function findByLastName(string $apellido): JsonResponse
+    public function findByLastName(string $lastName): JsonResponse
     {
         return response()->json(
-            $this->service->findByLastName($apellido)
+            $this->service->findByLastName($lastName)
         );
     }
 
-    public function validateEnrollment(string $matricula): JsonResponse
-    {
+    public function validateEnrollment(
+        string $studentCode
+    ): JsonResponse {
         return response()->json(
-            $this->service->validateEnrollment($matricula)
+            $this->service->validateEnrollment($studentCode)
         );
     }
 
@@ -120,37 +128,32 @@ class StudentController extends Controller
         );
     }
 
-    public function create(CreateStudentRequest $request): JsonResponse
-    {
-        $data = $request->validated();
-
-        $data['estado'] = $data['estado'] ?? 'ACTIVO';
-
+    public function create(
+        CreateStudentRequest $request
+    ): JsonResponse {
         return response()->json(
-            $this->service->create($data),
+            $this->service->create($request->validated()),
             201
         );
     }
 
-    public function update(UpdateStudentRequest $request, int $id): JsonResponse
-    {
-        $data = $request->validated();
-
+    public function update(
+        UpdateStudentRequest $request,
+        int $id
+    ): JsonResponse {
         return response()->json(
-            $this->service->update($id, $data)
+            $this->service->update($id, $request->validated())
         );
     }
 
-    public function updateSemester(
+    public function updateAcademicLevel(
         UpdateStudentSemesterRequest $request,
         int $id
     ): JsonResponse {
-        $data = $request->validated();
-
         return response()->json(
-            $this->service->updateSemester(
+            $this->service->updateAcademicLevel(
                 $id,
-                (int) $data['semestre']
+                (int) $request->validated('academic_level')
             )
         );
     }
@@ -159,12 +162,10 @@ class StudentController extends Controller
         UpdateStudentStatusRequest $request,
         int $id
     ): JsonResponse {
-        $data = $request->validated();
-
         return response()->json(
             $this->service->updateStatus(
                 $id,
-                $data['estado']
+                (int) $request->validated('academic_status')
             )
         );
     }

@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\Student;
 use Illuminate\Database\Seeder;
+use App\Models\Student;
 
 class StudentSeeder extends Seeder
 {
@@ -11,63 +11,62 @@ class StudentSeeder extends Seeder
     {
         $students = [
             [
-                'matricula' => 'UB-2026-001',
-                'documento' => '8888801',
-                'nombres' => 'Carlos',
-                'apellidos' => 'García',
-                'carrera' => 'Ingeniería de Sistemas',
-                'semestre' => 6,
-                'promedio' => 85,
-                'estado' => 'ACTIVO',
+                'student_code' => 'UB-2026-001',
+                'identity_number' => '8888801',
+                'first_name' => 'Carlos',
+                'last_name' => 'García',
+                'program' => 'Ingeniería de Sistemas',
+                'academic_level' => 6,
+                'gpa' => 17.00,
+                'academic_status' => Student::STATUS_ACTIVE,
             ],
             [
-                'matricula' => 'UB-2026-002',
-                'documento' => '8888802',
-                'nombres' => 'Valeria',
-                'apellidos' => 'Fernández',
-                'carrera' => 'Derecho',
-                'semestre' => 4,
-                'promedio' => 79,
-                'estado' => 'ACTIVO',
+                'student_code' => 'UB-2026-002',
+                'identity_number' => '8888802',
+                'first_name' => 'Valeria',
+                'last_name' => 'Fernández',
+                'program' => 'Derecho',
+                'academic_level' => 4,
+                'gpa' => 15.80,
+                'academic_status' => Student::STATUS_ACTIVE,
             ],
             [
-                'matricula' => 'UB-2026-003',
-                'documento' => '8888803',
-                'nombres' => 'Diego',
-                'apellidos' => 'Suárez',
-                'carrera' => 'Administración de Empresas',
-                'semestre' => 8,
-                'promedio' => 72,
-                'estado' => 'ACTIVO',
+                'student_code' => 'UB-2026-003',
+                'identity_number' => '8888803',
+                'first_name' => 'Diego',
+                'last_name' => 'Suárez',
+                'program' => 'Administración de Empresas',
+                'academic_level' => 8,
+                'gpa' => 14.40,
+                'academic_status' => Student::STATUS_ACTIVE,
             ],
             [
-                'matricula' => 'UB-2026-004',
-                'documento' => '8888804',
-                'nombres' => 'Camila',
-                'apellidos' => 'Martínez',
-                'carrera' => 'Ingeniería de Sistemas',
-                'semestre' => 10,
-                'promedio' => 94,
-                'estado' => 'GRADUADO',
+                'student_code' => 'UB-2026-004',
+                'identity_number' => '8888804',
+                'first_name' => 'Camila',
+                'last_name' => 'Martínez',
+                'program' => 'Ingeniería de Sistemas',
+                'academic_level' => 10,
+                'gpa' => 18.80,
+                'academic_status' => Student::STATUS_GRADUATED,
             ],
             [
-                'matricula' => 'UB-2026-005',
-                'documento' => '8888805',
-                'nombres' => 'Andrés',
-                'apellidos' => 'Mendoza',
-                'carrera' => 'Ingeniería de Sistemas',
-                'semestre' => 2,
-                'promedio' => 65,
-                'estado' => 'RETIRADO',
+                'student_code' => 'UB-2026-005',
+                'identity_number' => '8888805',
+                'first_name' => 'Andrés',
+                'last_name' => 'Mendoza',
+                'program' => 'Ingeniería de Sistemas',
+                'academic_level' => 2,
+                'gpa' => 13.00,
+                'academic_status' => Student::STATUS_WITHDRAWN,
             ],
         ];
 
         foreach ($students as $student) {
             Student::firstOrCreate(
-                ['matricula' => $student['matricula']],
+                ['student_code' => $student['student_code']],
                 $student
             );
         }
     }
 }
-
