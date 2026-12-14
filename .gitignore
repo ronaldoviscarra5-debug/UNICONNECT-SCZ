@@ -1,1 +1,9 @@
 .env
+# Centralizador UniConnect
+uniconnect-api/node_modules/
+uniconnect-api/dist/
+uniconnect-api/coverage/
+uniconnect-api/.env
+uniconnect-api/AGENTS.md
+uniconnect-api/CLAUDE.md
+*.tsbuildinfo
