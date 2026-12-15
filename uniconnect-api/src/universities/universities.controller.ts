@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+﻿import { Controller, Get } from '@nestjs/common';
 import { UniversitiesService } from './universities.service';
 
 @Controller('universities')
@@ -21,5 +21,10 @@ export class UniversitiesController {
     @Get('b/students')
     findUniversityB() {
         return this.service.findUniversityB();
+    }
+
+    @Get('c/students')
+    findUniversityC() {
+        return this.service.findUniversityC();
     }
 }

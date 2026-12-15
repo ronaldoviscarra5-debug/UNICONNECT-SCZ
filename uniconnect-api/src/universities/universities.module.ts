@@ -1,8 +1,9 @@
-import { Module } from '@nestjs/common';
+﻿import { Module } from '@nestjs/common';
 import { UniversitiesController } from './universities.controller';
 import { UniversitiesService } from './universities.service';
 import { UniversityAAdapter } from './adapters/university-a-adapter';
 import { UniversityBAdapter } from './adapters/university-b-adapter';
+import { UniversityCAdapter } from './adapters/university-c-adapter';
 
 @Module({
     controllers: [UniversitiesController],
@@ -10,6 +11,7 @@ import { UniversityBAdapter } from './adapters/university-b-adapter';
         UniversitiesService,
         UniversityAAdapter,
         UniversityBAdapter,
+        UniversityCAdapter,
     ],
 })
 export class UniversitiesModule {}

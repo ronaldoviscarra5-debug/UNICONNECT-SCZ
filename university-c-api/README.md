@@ -1,132 +1,124 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+﻿# Universidad C - UniConnect SCZ
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API academica independiente desarrollada en Python para el proyecto UniConnect SCZ.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Tecnologias utilizadas
 
-## Description
+- Python 3.13
+- FastAPI
+- Uvicorn
+- SQLAlchemy
+- SQLite
+- Pydantic
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Arquitectura
 
-## Project setup
+La aplicacion utiliza una arquitectura por capas:
 
-```bash
-$ npm install
+- Controllers: exposicion de endpoints HTTP.
+- Services: logica de negocio y validaciones.
+- Repositories: abstraccion del acceso a datos.
+- Models: entidades persistentes mediante SQLAlchemy.
+- Schemas: validacion de datos mediante Pydantic.
+
+Se implementa el patron Repository para desacoplar la logica de negocio de la persistencia.
+
+## Instalacion
+
+Desde la carpeta university-c-api, ejecutar en PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-## Compile and run the project
+## Inicializacion de la base de datos
 
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+```powershell
+.\.venv\Scripts\python.exe -m app.seed
 ```
 
-## Run tests
+Este comando crea la base de datos SQLite y registra cinco estudiantes iniciales sin duplicar matriculas existentes.
 
-```bash
-# unit tests
-$ npm run test
+## Ejecucion del servidor
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 3003 --reload
 ```
 
-## Deployment
+## Direcciones disponibles
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+- API: http://127.0.0.1:3003
+- Swagger: http://127.0.0.1:3003/docs
+- ReDoc: http://127.0.0.1:3003/redoc
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Endpoints
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+| Metodo | Ruta | Descripcion |
+|--------|------|-------------|
+| GET | / | Estado del servicio |
+| GET | /students | Listar estudiantes |
+| GET | /students/{id} | Buscar por ID |
+| GET | /students/registration/{code} | Buscar por matricula |
+| POST | /students | Registrar estudiante |
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## Nomenclatura academica
 
-## Observability
+| Campo | Descripcion |
+|-------|-------------|
+| id | Identificador interno |
+| registration_code | Matricula |
+| national_id | Documento de identidad |
+| full_name | Nombre completo |
+| degree | Carrera universitaria |
+| year_of_study | Anio academico de 1 a 5 |
+| grade | Promedio de 0 a 10 |
+| condition | Estado academico |
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+## Estados academicos
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+- ENROLLED: estudiante activo.
+- COMPLETED: estudiante graduado.
+- WITHDRAWN: estudiante retirado.
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+## Integracion con UniConnect
 
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+El centralizador NestJS utiliza UniversityCAdapter para transformar los datos al contrato AcademicRecord.
 
-```bash
-$ npx @nestjs/observe link
-```
+- universityId: C
+- semester: null
+- AcademicYear: year_of_study
+- average: grade multiplicado por 10
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+Los estados se transforman de la siguiente manera:
 
-Or do it by hand:
+| Universidad C | UniConnect |
+|---------------|------------|
+| ENROLLED | ACTIVE |
+| COMPLETED | GRADUATED |
+| WITHDRAWN | INACTIVE |
 
-```bash
-$ npm install @nestjs/observe
-```
+Endpoint individual del centralizador:
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+http://127.0.0.1:3000/api/universities/c/students
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+Endpoint consolidado:
 
-## Resources
+http://127.0.0.1:3000/api/universities/students
 
-Check out a few resources that may come in handy when working with NestJS:
+## Validaciones
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+- Matricula unica.
+- Campos obligatorios.
+- Promedio entre 0 y 10.
+- Anio academico entre 1 y 5.
+- Estados academicos permitidos.
+- Respuestas HTTP 404, 409 y 422.
 
-## Support
+## Persistencia
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+La base de datos se genera localmente en data/university_c.db.
 
-## Stay in touch
+El entorno virtual, los archivos temporales y la base de datos local se excluyen del repositorio mediante .gitignore.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Proyecto academico UniConnect SCZ.
